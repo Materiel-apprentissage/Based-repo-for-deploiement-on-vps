@@ -2,14 +2,15 @@
 
 > Objectif : accéder au VPS livré nu, passer à une authentification par clé SSH, interdire les mots de passe et protéger SSH contre le brute force.
 > Les identifiants (mot de passe initial, passphrase) ne figurent jamais dans ce document.
+> L'IP et les ports (`<IP_DU_VPS>`, `<PORT_SSH>`, `<PORT_HTTP>`) sont fournis avec la fiche de la VM ; l'IP et le port SSH sont aussi stockés dans les secrets GitHub.
 
 ## 1. Informations du serveur
 
 | Élément | Valeur |
 |---|---|
 | OS | Ubuntu 24.04 LTS |
-| IP publique | `141.95.126.70` |
-| Port SSH | `2217` (routage par port : plusieurs VM partagent la même IP) |
+| IP publique | `<IP_DU_VPS>` |
+| Port SSH | `<PORT_SSH>` (routage par port : plusieurs VM partagent la même IP) |
 | Utilisateur | `ubuntu` (droits `sudo`) |
 | Nom de la machine | `vm-17` |
 
@@ -23,7 +24,7 @@
 Depuis le poste local :
 
 ```bash
-ssh -p 2217 ubuntu@141.95.126.70
+ssh -p <PORT_SSH> ubuntu@<IP_DU_VPS>
 ```
 
 - À la première connexion, SSH demande de valider l'empreinte du serveur : répondre `yes`. Elle est enregistrée dans `~/.ssh/known_hosts`.
@@ -51,7 +52,7 @@ ssh-keygen -t ed25519 -C "email@exemple.com" -f ~/.ssh/id_ed25519_wns
 ### 4.2 Déposer la clé publique sur le VPS (poste local)
 
 ```bash
-ssh-copy-id -i ~/.ssh/id_ed25519_wns.pub -p 2217 ubuntu@141.95.126.70
+ssh-copy-id -i ~/.ssh/id_ed25519_wns.pub -p <PORT_SSH> ubuntu@<IP_DU_VPS>
 ```
 
 La clé est ajoutée dans `~/.ssh/authorized_keys` côté serveur. Dernière utilisation du mot de passe.
@@ -67,7 +68,7 @@ chmod 600 ~/.ssh/authorized_keys
 ### 4.3 Tester
 
 ```bash
-ssh -i ~/.ssh/id_ed25519_wns -p 2217 ubuntu@141.95.126.70
+ssh -i ~/.ssh/id_ed25519_wns -p <PORT_SSH> ubuntu@<IP_DU_VPS>
 ```
 
 Succès : SSH demande la passphrase de la clé, plus le mot de passe du serveur.
@@ -78,9 +79,9 @@ Ajouter dans `~/.ssh/config` :
 
 ```
 Host wns-server
-    HostName 141.95.126.70
+    HostName <IP_DU_VPS>
     User ubuntu
-    Port 2217
+    Port <PORT_SSH>
     IdentityFile ~/.ssh/id_ed25519_wns
 ```
 
@@ -119,7 +120,7 @@ sudo systemctl restart ssh
 Test, depuis un nouveau terminal local :
 
 ```bash
-ssh -o PubkeyAuthentication=no -p 2217 ubuntu@141.95.126.70
+ssh -o PubkeyAuthentication=no -p <PORT_SSH> ubuntu@<IP_DU_VPS>
 ```
 
 Attendu : `Permission denied (publickey)`.
@@ -166,7 +167,7 @@ Si `Failed to access socket path` : le service n'a pas fini de démarrer, relanc
 | Contrôle | Commande | Attendu |
 |---|---|---|
 | Connexion par clé | `ssh wns-server` | Demande de passphrase puis accès |
-| Mot de passe refusé | `ssh -o PubkeyAuthentication=no -p 2217 ubuntu@141.95.126.70` | `Permission denied (publickey)` |
+| Mot de passe refusé | `ssh -o PubkeyAuthentication=no -p <PORT_SSH> ubuntu@<IP_DU_VPS>` | `Permission denied (publickey)` |
 | Config sshd | `sudo sshd -T \| grep -i passwordauthentication` | `passwordauthentication no` |
 | fail2ban actif | `sudo fail2ban-client status sshd` | Jail `sshd` listée |
 

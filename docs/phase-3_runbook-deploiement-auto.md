@@ -54,7 +54,7 @@ Le guide prévoyait un mot de passe, mais l'authentification par mot de passe es
 ```bash
 ssh-keygen -t ed25519 -C "github-actions-deploy" -f ~/.ssh/id_ed25519_github_deploy -N ""
 cat ~/.ssh/id_ed25519_github_deploy.pub | ssh wns-server 'cat >> ~/.ssh/authorized_keys'
-ssh -i ~/.ssh/id_ed25519_github_deploy -p 2217 ubuntu@141.95.126.70 'echo ok'
+ssh -i ~/.ssh/id_ed25519_github_deploy -p <PORT_SSH> ubuntu@<IP_DU_VPS> 'echo ok'
 ```
 
 - Sans passphrase : GitHub Actions ne peut pas en saisir une.
@@ -65,10 +65,10 @@ ssh -i ~/.ssh/id_ed25519_github_deploy -p 2217 ubuntu@141.95.126.70 'echo ok'
 Le serveur possède plusieurs clés d'hôte (ed25519, ECDSA, RSA). Le client SSH de l'action choisit **ECDSA** : c'est donc cette ligne qu'il faut fournir.
 
 ```bash
-ssh-keyscan -p 2217 141.95.126.70 2>/dev/null | grep ecdsa
+ssh-keyscan -p <PORT_SSH> <IP_DU_VPS> 2>/dev/null | grep ecdsa
 ```
 
-Résultat attendu : `[141.95.126.70]:2217 ecdsa-sha2-nistp256 AAAA...`
+Résultat attendu : `[<IP_DU_VPS>]:<PORT_SSH> ecdsa-sha2-nistp256 AAAA...`
 
 ## 4. Secrets GitHub
 
@@ -76,8 +76,8 @@ Repo → **Settings** → **Secrets and variables** → **Actions** :
 
 | Secret | Valeur |
 |---|---|
-| `SSH_HOST` | `141.95.126.70` |
-| `SSH_PORT` | `2217` |
+| `SSH_HOST` | `<IP_DU_VPS>` |
+| `SSH_PORT` | `<PORT_SSH>` |
 | `SSH_USER` | `ubuntu` |
 | `SSH_PRIVATE_KEY` | Contenu de `~/.ssh/id_ed25519_github_deploy` (lignes `BEGIN` / `END` incluses) |
 | `SSH_KNOWN_HOSTS` | Ligne ECDSA obtenue au 3.2 |

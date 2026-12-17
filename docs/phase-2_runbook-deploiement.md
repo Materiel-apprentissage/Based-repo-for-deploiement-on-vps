@@ -6,18 +6,18 @@
 ## 1. Architecture
 
 ```
-Client → 141.95.126.70:8117 → VM:80 (Nginx hôte) → 127.0.0.1:7700 (Nginx conteneur) → api:3000 → db:5432
+Client → <IP_DU_VPS>:<PORT_HTTP> → VM:80 (Nginx hôte) → 127.0.0.1:7700 (Nginx conteneur) → api:3000 → db:5432
 ```
 
 | Service | Rôle | Exposition |
 |---|---|---|
-| Nginx hôte | Point d'entrée public, reverse proxy | Port 80 de la VM (routé depuis `:8117`) |
+| Nginx hôte | Point d'entrée public, reverse proxy | Port 80 de la VM (routé depuis `:<PORT_HTTP>`) |
 | `nginx` (conteneur) | Proxy vers l'API | `127.0.0.1:7700` (local uniquement) |
 | `api` | API REST Node / TypeScript | Réseau Docker interne (`3000`) |
 | `db` | PostgreSQL 16 | Réseau Docker interne (`5432`) |
 | `adminer` | Interface d'administration de la base | `127.0.0.1:8080` (tunnel SSH) |
 
-URL publique : `http://141.95.126.70:8117`
+URL publique : `http://<IP_DU_VPS>:<PORT_HTTP>`
 
 ## 2. Prérequis
 
@@ -160,7 +160,7 @@ sudo nginx -t && sudo systemctl reload nginx
 Test depuis le poste local :
 
 ```bash
-curl -i http://141.95.126.70:8117/categories
+curl -i http://<IP_DU_VPS>:<PORT_HTTP>/categories
 ```
 
 ## 9. Vérifications fonctionnelles
