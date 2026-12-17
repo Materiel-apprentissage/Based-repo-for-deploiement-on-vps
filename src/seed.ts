@@ -24,6 +24,7 @@ const BOOKS = [
   { title: "Sapiens", author: "Yuval Noah Harari", publishedYear: 2011, category: "Histoire" },
   { title: "Clean Code", author: "Robert C. Martin", publishedYear: 2008, category: "Informatique" },
   { title: "The Phoenix Project", author: "Gene Kim", publishedYear: 2013, category: "Informatique" },
+  { title: "The Pragmatic Programmer", author: "Andrew Hunt", publishedYear: 1999, category: "Informatique" },
 ];
 
 async function seed() {
