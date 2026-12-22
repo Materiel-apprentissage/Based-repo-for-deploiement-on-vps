@@ -53,7 +53,7 @@ jobs:
           SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
           SEED_USER_PASSWORD: ${{ secrets.SEED_USER_PASSWORD }}
         run: |
-          npx --yes @usebruno/cli@4.4.0 run --env local \
+          npx --yes @usebruno/cli@4.4.0 run --env local --sandbox developer --delay 300 \
             --env-var "adminPassword=$SEED_ADMIN_PASSWORD" \
             --env-var "userPassword=$SEED_USER_PASSWORD"
 
