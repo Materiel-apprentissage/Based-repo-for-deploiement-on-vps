@@ -1,0 +1,16 @@
+meta {
+  name: Catégories liste anonyme
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/categories
+  body: none
+  auth: none
+}
+
+tests {
+  test("Statut 200", function () { expect(res.status).to.equal(200); });
+  test("Liste en tableau", function () { expect(res.body).to.be.an("array"); });
+}

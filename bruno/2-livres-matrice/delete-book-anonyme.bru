@@ -1,0 +1,15 @@
+meta {
+  name: DELETE book anonyme
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/books/{{bookCreatedId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Statut 401", function () { expect(res.status).to.equal(401); });
+}

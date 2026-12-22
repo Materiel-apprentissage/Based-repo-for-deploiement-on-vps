@@ -1,0 +1,28 @@
+meta {
+  name: POST book anonyme
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/books
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "Livre Newman",
+    "author": "Newman",
+    "publishedYear": 2024,
+    "categoryId": "{{categoryId}}"
+  }
+}
+
+tests {
+  test("Statut 401", function () { expect(res.status).to.equal(401); });
+}

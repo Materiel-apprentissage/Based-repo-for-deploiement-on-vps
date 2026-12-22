@@ -1,0 +1,27 @@
+meta {
+  name: POST categories admin aucune route
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/categories
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "Test",
+    "description": "Test"
+  }
+}
+
+tests {
+  test("Route d'écriture absente (404 ou 405)", function () { expect([404, 405]).to.include(res.status); });
+}

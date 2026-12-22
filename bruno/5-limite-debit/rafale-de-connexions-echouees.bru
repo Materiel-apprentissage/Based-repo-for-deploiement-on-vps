@@ -1,0 +1,38 @@
+meta {
+  name: Rafale de connexions echouees
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "nobody@example.com",
+    "password": "mauvais-mot-de-passe"
+  }
+}
+
+tests {
+  test("Statut 401", function () { expect(res.status).to.equal(401); });
+  const base = bru.getEnvVar("baseUrl");
+  const N = 100;
+  const calls = Array.from({ length: N }, () =>
+    bru.sendRequest({
+      method: "POST",
+      url: base + "/auth/login",
+      headers: { "Content-Type": "application/json" },
+      data: { email: "nobody@example.com", password: "mauvais-mot-de-passe" }
+    }).then(function (r) { return r.status; }).catch(function (e) { var m = /status code (\d+)/.exec(String(e.message)); return m ? Number(m[1]) : 0; })
+  );
+  const codes = await Promise.all(calls);
+  test("Au moins une requête est limitée (429)", function () { expect(codes.filter(function (c) { return c === 429; }).length).to.be.above(0); });
+}

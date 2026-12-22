@@ -1,0 +1,19 @@
+meta {
+  name: GET book id admin
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/books/{{bookId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+tests {
+  test("Statut 200", function () { expect(res.status).to.equal(200); });
+}

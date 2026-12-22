@@ -1,0 +1,15 @@
+meta {
+  name: Catégorie identifiant invalide
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/categories/pas-un-uuid
+  body: none
+  auth: none
+}
+
+tests {
+  test("Statut 400", function () { expect(res.status).to.equal(400); });
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Supprimer le livre de test admin
+  type: http
+  seq: 1
+}
+
+delete {
+  url: {{baseUrl}}/books/{{bookId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+tests {
+  test("Statut 204", function () { expect(res.status).to.equal(204); });
+}

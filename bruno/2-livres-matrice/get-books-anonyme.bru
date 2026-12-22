@@ -1,0 +1,15 @@
+meta {
+  name: GET books anonyme
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/books
+  body: none
+  auth: none
+}
+
+tests {
+  test("Statut 401", function () { expect(res.status).to.equal(401); });
+}

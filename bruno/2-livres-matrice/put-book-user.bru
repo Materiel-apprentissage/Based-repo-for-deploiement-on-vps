@@ -1,0 +1,29 @@
+meta {
+  name: PUT book user
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/books/{{bookId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{userToken}}
+}
+
+body:json {
+  {
+    "title": "Livre Newman modifié",
+    "author": "Newman",
+    "publishedYear": 2025,
+    "categoryId": "{{categoryId}}"
+  }
+}
+
+tests {
+  test("Statut 403", function () { expect(res.status).to.equal(403); });
+}

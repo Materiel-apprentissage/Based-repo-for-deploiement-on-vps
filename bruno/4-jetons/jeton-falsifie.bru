@@ -1,0 +1,19 @@
+meta {
+  name: Jeton falsifie
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/books
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{userToken}}x
+}
+
+tests {
+  test("Statut 401", function () { expect(res.status).to.equal(401); });
+}

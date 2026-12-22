@@ -1,0 +1,19 @@
+meta {
+  name: DELETE book user
+  type: http
+  seq: 14
+}
+
+delete {
+  url: {{baseUrl}}/books/{{bookCreatedId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{userToken}}
+}
+
+tests {
+  test("Statut 403", function () { expect(res.status).to.equal(403); });
+}

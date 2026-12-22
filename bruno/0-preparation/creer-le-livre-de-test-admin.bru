@@ -1,0 +1,30 @@
+meta {
+  name: Créer le livre de test (admin)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/books
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "title": "Livre Newman",
+    "author": "Newman",
+    "publishedYear": 2024,
+    "categoryId": "{{categoryId}}"
+  }
+}
+
+tests {
+  test("Statut 201", function () { expect(res.status).to.equal(201); });
+  bru.setVar("bookId", res.body.id);
+}

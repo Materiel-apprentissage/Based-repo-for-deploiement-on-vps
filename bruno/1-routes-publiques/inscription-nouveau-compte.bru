@@ -1,0 +1,28 @@
+meta {
+  name: Inscription nouveau compte
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/auth/signup
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "bruno-{{$randomUUID}}@example.com",
+    "password": "Bruno-Passw0rd"
+  }
+}
+
+tests {
+  test("Statut 200", function () { expect(res.status).to.equal(200); });
+  test("Aucun hash de mot de passe dans la réponse", function () { expect(JSON.stringify(res.body)).to.not.include("password"); });
+  test("Pas de droit admin dans la réponse", function () { expect(res.body).to.not.have.property("isAdmin"); });
+}
