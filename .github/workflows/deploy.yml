@@ -1,4 +1,4 @@
-name: Deploy
+name: CI et déploiement
 
 on:
   push:
@@ -14,7 +14,55 @@ permissions:
   contents: read
 
 jobs:
+  # Lance la stack sur le runner et rejoue la matrice des droits avec la CLI Bruno.
+  # Si un test échoue, le job échoue et le déploiement ne part pas.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Créer le .env de test
+        env:
+          SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+          SEED_USER_PASSWORD: ${{ secrets.SEED_USER_PASSWORD }}
+        run: |
+          : "${SEED_ADMIN_PASSWORD:?Secret SEED_ADMIN_PASSWORD manquant}"
+          : "${SEED_USER_PASSWORD:?Secret SEED_USER_PASSWORD manquant}"
+          cp .env.example .env
+          sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 16)|" .env
+          sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i "s|^SEED_ADMIN_PASSWORD=.*|SEED_ADMIN_PASSWORD=${SEED_ADMIN_PASSWORD}|" .env
+          sed -i "s|^SEED_USER_PASSWORD=.*|SEED_USER_PASSWORD=${SEED_USER_PASSWORD}|" .env
+
+      - name: Démarrer la stack
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:7700/categories || true)
+            [ "$code" = "200" ] && exit 0
+            sleep 2
+          done
+          docker compose ps
+          docker compose logs --tail=100 api
+          exit 1
+
+      - name: Tests de la matrice des droits (Bruno)
+        working-directory: bruno
+        env:
+          SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+          SEED_USER_PASSWORD: ${{ secrets.SEED_USER_PASSWORD }}
+        run: |
+          npx --yes @usebruno/cli@4.4.0 run --env local \
+            --env-var "adminPassword=$SEED_ADMIN_PASSWORD" \
+            --env-var "userPassword=$SEED_USER_PASSWORD"
+
+      - name: Arrêter la stack
+        if: always()
+        run: docker compose down -v
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -65,4 +113,3 @@ jobs:
       - name: Nettoyer la clé SSH
         if: always()
         run: rm -f ~/.ssh/id_deploy
-
