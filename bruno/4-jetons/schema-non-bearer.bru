@@ -1,0 +1,19 @@
+meta {
+  name: Schema non Bearer
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/books
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Basic YWRtaW46YWRtaW4=
+}
+
+tests {
+  test("Statut 401", function () { expect(res.status).to.equal(401); });
+}

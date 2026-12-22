@@ -1,0 +1,68 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Un seul déploiement à la fois ; on laisse finir celui en cours.
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Vérifier les secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          : "${VPS_HOST:?Secret VPS_HOST manquant}"
+          : "${VPS_USER:?Secret VPS_USER manquant}"
+          : "${VPS_PORT:?Secret VPS_PORT manquant}"
+          : "${VPS_SSH_KEY:?Secret VPS_SSH_KEY manquant}"
+          : "${VPS_KNOWN_HOSTS:?Secret VPS_KNOWN_HOSTS manquant}"
+
+      - name: Préparer la connexion SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Déployer sur le VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          # Chemin absolu du clone sur le VPS, par exemple /home/deploy/apps/based-repo-for-deploiement-on-vps
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR }}
+        run: |
+          # Le script est envoyé sur stdin : pas besoin qu'il soit déjà à jour sur le serveur.
+          ssh -i ~/.ssh/id_deploy \
+              -p "$VPS_PORT" \
+              -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes \
+              "$VPS_USER@$VPS_HOST" \
+              "APP_DIR='$VPS_APP_DIR' bash -s" < deploy.sh
+
+      - name: Nettoyer la clé SSH
+        if: always()
+        run: rm -f ~/.ssh/id_deploy
+

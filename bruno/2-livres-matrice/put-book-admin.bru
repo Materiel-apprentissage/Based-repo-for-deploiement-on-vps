@@ -1,0 +1,29 @@
+meta {
+  name: PUT book admin
+  type: http
+  seq: 12
+}
+
+put {
+  url: {{baseUrl}}/books/{{bookId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "title": "Livre Newman modifié",
+    "author": "Newman",
+    "publishedYear": 2025,
+    "categoryId": "{{categoryId}}"
+  }
+}
+
+tests {
+  test("Statut 200", function () { expect(res.status).to.equal(200); });
+}

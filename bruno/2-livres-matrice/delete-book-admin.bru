@@ -1,0 +1,19 @@
+meta {
+  name: DELETE book admin
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/books/{{bookCreatedId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+tests {
+  test("Statut 204", function () { expect(res.status).to.equal(204); });
+}

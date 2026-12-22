@@ -1,0 +1,28 @@
+meta {
+  name: PUT book anonyme
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{baseUrl}}/books/{{bookId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "Livre Newman modifié",
+    "author": "Newman",
+    "publishedYear": 2025,
+    "categoryId": "{{categoryId}}"
+  }
+}
+
+tests {
+  test("Statut 401", function () { expect(res.status).to.equal(401); });
+}

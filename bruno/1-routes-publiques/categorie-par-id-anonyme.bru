@@ -1,0 +1,15 @@
+meta {
+  name: Catégorie par id anonyme
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/categories/{{categoryId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Statut 200", function () { expect(res.status).to.equal(200); });
+}

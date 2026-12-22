@@ -1,0 +1,26 @@
+meta {
+  name: Inscription mot de passe trop faible
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/signup
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "newman-{{$randomUUID}}@example.com",
+    "password": "abc"
+  }
+}
+
+tests {
+  test("Statut 400", function () { expect(res.status).to.equal(400); });
+}
