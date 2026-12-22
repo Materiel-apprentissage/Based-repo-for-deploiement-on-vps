@@ -65,51 +65,32 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Vérifier les secrets
+      - name: Préparer les hôtes connus SSH
         env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_PORT: ${{ secrets.VPS_PORT }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
-          : "${VPS_HOST:?Secret VPS_HOST manquant}"
-          : "${VPS_USER:?Secret VPS_USER manquant}"
-          : "${VPS_PORT:?Secret VPS_PORT manquant}"
-          : "${VPS_SSH_KEY:?Secret VPS_SSH_KEY manquant}"
-          : "${VPS_KNOWN_HOSTS:?Secret VPS_KNOWN_HOSTS manquant}"
-
-      - name: Préparer la connexion SSH
-        env:
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-        run: |
+          : "${SSH_KNOWN_HOSTS:?Secret SSH_KNOWN_HOSTS manquant}"
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
+          # Empreinte SHA256 de la clé de l'hôte, transmise à l'action SSH pour vérification.
+          echo "fingerprint=$(ssh-keygen -lf ~/.ssh/known_hosts | head -n1 | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+        id: known_hosts
 
       - name: Déployer sur le VPS
+        uses: appleboy/ssh-action@v1.2.0
         env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_PORT: ${{ secrets.VPS_PORT }}
-          # Chemin absolu du clone sur le VPS, par exemple /home/deploy/apps/based-repo-for-deploiement-on-vps
-          VPS_APP_DIR: ${{ vars.VPS_APP_DIR }}
-        run: |
-          # Le script est envoyé sur stdin : pas besoin qu'il soit déjà à jour sur le serveur.
-          ssh -i ~/.ssh/id_deploy \
-              -p "$VPS_PORT" \
-              -o BatchMode=yes \
-              -o StrictHostKeyChecking=yes \
-              "$VPS_USER@$VPS_HOST" \
-              "APP_DIR='$VPS_APP_DIR' bash -s" < deploy.sh
-
-      - name: Nettoyer la clé SSH
-        if: always()
-        run: rm -f ~/.ssh/id_deploy
+          APP_DIR: ${{ secrets.APP_DIR }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ steps.known_hosts.outputs.fingerprint }}
+          envs: APP_DIR
+          command_timeout: 15m
+          script: |
+            set -e
+            cd "$APP_DIR"
+            bash ./deploy.sh
